@@ -1,0 +1,4 @@
+# three.js is vendored, not written here: keep it out of the diff and the stats
+src/vendor/three.r128.js linguist-vendored
+* text=auto eol=lf
+*.png binary

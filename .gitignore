@@ -1,0 +1,9 @@
+# built output: `npm run build` makes it, so it does not belong in the repo
+dist/
+
+# only ever here while proving a build matches what it was split from
+reference.html
+
+node_modules/
+.DS_Store
+*.log

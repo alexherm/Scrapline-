@@ -1,0 +1,11 @@
+{
+  "name": "scrapline",
+  "version": "1.10.0",
+  "private": true,
+  "description": "SCRAPLINE: a third person zombie shooter that builds to one self contained HTML file",
+  "scripts": {
+    "dev": "node dev.mjs",
+    "build": "node build.mjs",
+    "test": "node test/run.mjs"
+  }
+}
