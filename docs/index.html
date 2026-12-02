@@ -3739,6 +3739,14 @@ function pickNearest(){
 }
 
 function enterCar(){
+  // Standing on an upper floor, you are metres above the yard. The check below is
+  // flat, so without this you could reach down through your own floorboards and
+  // drive off, and then you were stuck on that storey's height for the rest of
+  // the run: floating, and blocked by that storey's walls.
+  if((P.fl||0) > 0){
+    feed('you are upstairs. take the lift down first.','var(--dim)');
+    return false;
+  }
   // whichever one you are standing next to, not whichever one was "active"
   let pick=null, bd=4.6;
   for(const c of FLEET){
@@ -3766,13 +3774,14 @@ function exitVeh(c){
     }
   }
   if(free(ox,oz,.6)){ P.x=ox; P.z=oz; }
+  groundMe();                   // you get out onto the ground, whatever you were on
   feed('out on foot','var(--dim)');
 }
 function exitCar(){ exitVeh(CAR); }
 function wreckVeh(c){
   if(!c || c.wrecked) return;
   c.wrecked=true; c.v=0;
-  if(c.inside){ c.inside=false; P.x=c.x+2.4; P.z=c.z; }
+  if(c.inside){ c.inside=false; P.x=c.x+2.4; P.z=c.z; groundMe(); }
   c.rig.body.color && c.rig.body.color.setHex(0x3a3330);
   c.g.rotation.z=rnd(-.12,.12);
   if(c.rig.beacon) c.rig.beacon.visible=false;
@@ -6059,7 +6068,7 @@ function pollPad(dt){
 let focusIdx=0;
 let PENDING='';
 let pwTries=0, pwLock=0;
-const VERSION='1.10.0';
+const VERSION='1.11.0';
 // The name and the notice. TM is the right symbol for a mark in use: R is only
 // for one that is actually on the register, and claiming that would be false.
 const MARK  = 'SCRAPLINE';
@@ -7235,6 +7244,7 @@ function slide(o,nx,nz,r){
 // Step on a pad and it carries you a storey. No key to learn, which also means it
 // works the same on a phone, a controller and a keyboard.
 function updateLift(dt){
+  keepFeetOnGround();
   if(P.lift>0){ P.lift-=dt; return; }
   if(!HOUSE || !HOUSE.pads) return;
   const fl=P.fl||0;
@@ -7255,6 +7265,30 @@ function updateLift(dt){
 }
 // leaving the house by any other route puts your feet back on the ground
 function groundMe(){ P.fl=0; P.y=0; P.lift=0.4; }
+
+/* You are only ever on an upper storey while you are standing in the house. If
+   you are flagged upstairs and you are not inside it, something put you out
+   there without grounding you, and the run is broken in two ways at once: you
+   hover a storey up, and that storey's walls have no doorway, so you cannot get
+   back in. Rather than hunt down every route out, this checks the one thing that
+   has to be true and corrects it. Runs every frame, costs two comparisons.
+
+   The bound is the ground floor's full footprint, which is the widest the
+   building ever is, plus enough for the balcony that hangs off one side. Being
+   generous here matters: grounding somebody who really is upstairs would drop
+   them through their own floor. */
+function keepFeetOnGround(){
+  if((P.fl||0) <= 0) return;
+  if(CAR && CAR.inside) return;        // riding something: it owns where you are
+  if(!HOUSE){ groundMe(); return; }    // no house to be upstairs in
+  if((P.fl||0) >= (HOUSE.floors||1)){ groundMe(); return; }
+  const pad = 3.4;
+  if(Math.abs(P.x-HOUSE.x) > HOUSE.w/2 + pad ||
+     Math.abs(P.z-HOUSE.z) > HOUSE.d/2 + pad){
+    groundMe();
+    feed('back on the ground','var(--dim)');
+  }
+}
 
 const ray=new THREE.Raycaster();
 function los(ax,az,bx,bz){
@@ -8218,7 +8252,12 @@ const SIGNED = signInLast();
 if(!SIGNED) saveLoad();                    // the guest save, if there is one
 applyKit();
 applyOpts();
-netConnect();
+// Only reach for a multiplayer server when this player is actually joining one,
+// i.e. they have a join key. A plain shared link (GitHub Pages, a file on the
+// desktop) has no server behind it, so connecting would only paint a red
+// "CANNOT REACH SERVER" badge over a game that plays fine on its own. Press K
+// any time to enter a key and join a friend.
+if(joinKey()) netConnect();
 if(SIGNED) screen('home');
 else if(Object.keys(users()).length || !lsGet('scrapline:guest')) screen('login');
 else screen('home');

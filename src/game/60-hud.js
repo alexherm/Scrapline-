@@ -159,7 +159,12 @@ const SIGNED = signInLast();
 if(!SIGNED) saveLoad();                    // the guest save, if there is one
 applyKit();
 applyOpts();
-netConnect();
+// Only reach for a multiplayer server when this player is actually joining one,
+// i.e. they have a join key. A plain shared link (GitHub Pages, a file on the
+// desktop) has no server behind it, so connecting would only paint a red
+// "CANNOT REACH SERVER" badge over a game that plays fine on its own. Press K
+// any time to enter a key and join a friend.
+if(joinKey()) netConnect();
 if(SIGNED) screen('home');
 else if(Object.keys(users()).length || !lsGet('scrapline:guest')) screen('login');
 else screen('home');

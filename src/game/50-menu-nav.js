@@ -2,7 +2,7 @@
 let focusIdx=0;
 let PENDING='';
 let pwTries=0, pwLock=0;
-const VERSION='1.10.0';
+const VERSION='1.11.0';
 // The name and the notice. TM is the right symbol for a mark in use: R is only
 // for one that is actually on the register, and claiming that would be false.
 const MARK  = 'SCRAPLINE';

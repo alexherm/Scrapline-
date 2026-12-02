@@ -14,6 +14,7 @@ function slide(o,nx,nz,r){
 // Step on a pad and it carries you a storey. No key to learn, which also means it
 // works the same on a phone, a controller and a keyboard.
 function updateLift(dt){
+  keepFeetOnGround();
   if(P.lift>0){ P.lift-=dt; return; }
   if(!HOUSE || !HOUSE.pads) return;
   const fl=P.fl||0;
@@ -34,6 +35,30 @@ function updateLift(dt){
 }
 // leaving the house by any other route puts your feet back on the ground
 function groundMe(){ P.fl=0; P.y=0; P.lift=0.4; }
+
+/* You are only ever on an upper storey while you are standing in the house. If
+   you are flagged upstairs and you are not inside it, something put you out
+   there without grounding you, and the run is broken in two ways at once: you
+   hover a storey up, and that storey's walls have no doorway, so you cannot get
+   back in. Rather than hunt down every route out, this checks the one thing that
+   has to be true and corrects it. Runs every frame, costs two comparisons.
+
+   The bound is the ground floor's full footprint, which is the widest the
+   building ever is, plus enough for the balcony that hangs off one side. Being
+   generous here matters: grounding somebody who really is upstairs would drop
+   them through their own floor. */
+function keepFeetOnGround(){
+  if((P.fl||0) <= 0) return;
+  if(CAR && CAR.inside) return;        // riding something: it owns where you are
+  if(!HOUSE){ groundMe(); return; }    // no house to be upstairs in
+  if((P.fl||0) >= (HOUSE.floors||1)){ groundMe(); return; }
+  const pad = 3.4;
+  if(Math.abs(P.x-HOUSE.x) > HOUSE.w/2 + pad ||
+     Math.abs(P.z-HOUSE.z) > HOUSE.d/2 + pad){
+    groundMe();
+    feed('back on the ground','var(--dim)');
+  }
+}
 
 const ray=new THREE.Raycaster();
 function los(ax,az,bx,bz){

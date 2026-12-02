@@ -171,6 +171,14 @@ function pickNearest(){
 }
 
 function enterCar(){
+  // Standing on an upper floor, you are metres above the yard. The check below is
+  // flat, so without this you could reach down through your own floorboards and
+  // drive off, and then you were stuck on that storey's height for the rest of
+  // the run: floating, and blocked by that storey's walls.
+  if((P.fl||0) > 0){
+    feed('you are upstairs. take the lift down first.','var(--dim)');
+    return false;
+  }
   // whichever one you are standing next to, not whichever one was "active"
   let pick=null, bd=4.6;
   for(const c of FLEET){
@@ -198,13 +206,14 @@ function exitVeh(c){
     }
   }
   if(free(ox,oz,.6)){ P.x=ox; P.z=oz; }
+  groundMe();                   // you get out onto the ground, whatever you were on
   feed('out on foot','var(--dim)');
 }
 function exitCar(){ exitVeh(CAR); }
 function wreckVeh(c){
   if(!c || c.wrecked) return;
   c.wrecked=true; c.v=0;
-  if(c.inside){ c.inside=false; P.x=c.x+2.4; P.z=c.z; }
+  if(c.inside){ c.inside=false; P.x=c.x+2.4; P.z=c.z; groundMe(); }
   c.rig.body.color && c.rig.body.color.setHex(0x3a3330);
   c.g.rotation.z=rnd(-.12,.12);
   if(c.rig.beacon) c.rig.beacon.visible=false;
