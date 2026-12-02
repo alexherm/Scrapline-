@@ -38,8 +38,20 @@ for (const f of ['manifest.webmanifest','sw.js','icon-180.png','icon-192.png',
   try { copyFileSync(join(src, f), join(dist, f)); } catch {}
 }
 
+// docs/ is what GitHub Pages serves, so the published game stays in step with
+// the source on every build. Unlike dist/, this one IS committed.
+const docs = join(here, 'docs');
+mkdirSync(docs, { recursive: true });
+writeFileSync(join(docs, 'index.html'), html);
+writeFileSync(join(docs, '.nojekyll'), '');
+for (const f of ['manifest.webmanifest','sw.js','icon-180.png','icon-192.png',
+                 'icon-512.png','LICENSES.txt']) {
+  try { copyFileSync(join(src, f), join(docs, f)); } catch {}
+}
+
 const kb = (html.length/1024).toFixed(0);
 console.log(`built dist/scrapline-3d.html  ${kb} KB  from ${names.length} game files`);
+console.log('copied to docs/index.html (the GitHub Pages copy, commit it to publish)');
 
 // If the file it was split from is sitting next to us, prove the build is exact.
 try {

@@ -4,6 +4,14 @@ A third person zombie shooter that builds to **one self contained HTML file**.
 No network calls at runtime, no asset files, nothing to install to play it.
 Every model, texture and sound is generated in code.
 
+## Play it
+
+**https://alexherm.github.io/Scrapline-/**
+
+That is `docs/index.html`, served by GitHub Pages. Works on a phone or a
+laptop, nothing to install. You can also grab that one file and open it
+straight off your desktop, with the wifi off if you like.
+
 ## Running it
 
 ```bash

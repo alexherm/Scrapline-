@@ -1,0 +1,16 @@
+{
+  "name": "Scrapline",
+  "short_name": "Scrapline",
+  "description": "Search the island, put down what is out there, and get to the boat before it leaves.",
+  "start_url": "./scrapline-3d.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#15130f",
+  "theme_color": "#15130f",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
